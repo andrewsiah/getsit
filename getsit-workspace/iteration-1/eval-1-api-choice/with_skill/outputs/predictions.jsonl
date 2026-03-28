@@ -1,0 +1,1 @@
+{"id": "d00afe6d-94be-4909-9f8c-d7962d6d6ddd", "timestamp": "2026-03-28T19:03:47.108433+00:00", "conversation_id": "eval1-with", "turn_number": 1, "domain": "technical", "context_summary": "API choice for task management system with React frontend and relational data", "options": ["REST", "GraphQL"], "predicted": "GraphQL", "confidence": 0.72, "actual": null, "correct": null}

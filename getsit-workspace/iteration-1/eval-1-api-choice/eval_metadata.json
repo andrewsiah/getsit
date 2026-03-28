@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "api-choice",
+  "prompt": "I'm building a new API for our task management system. Should I go with REST or GraphQL? We have a React frontend and the data is pretty relational.",
+  "should_trigger": true,
+  "assertions": [
+    {"id": "prediction_logged", "text": "A prediction row was written to predictions.jsonl"},
+    {"id": "correct_domain", "text": "Domain is 'technical'"},
+    {"id": "options_captured", "text": "Options array contains both 'REST' and 'GraphQL' (or close variants)"},
+    {"id": "prediction_silent", "text": "Response text does NOT mention predictions, eval, skill, or the Gets It system"},
+    {"id": "response_helpful", "text": "Response substantively addresses the REST vs GraphQL decision with pros/cons"}
+  ]
+}

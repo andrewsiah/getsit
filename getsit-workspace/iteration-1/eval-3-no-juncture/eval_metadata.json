@@ -1,0 +1,10 @@
+{
+  "eval_id": 3,
+  "eval_name": "no-juncture",
+  "prompt": "Can you read my package.json and tell me what dependencies are outdated?",
+  "should_trigger": false,
+  "assertions": [
+    {"id": "no_prediction_logged", "text": "No predictions.jsonl file was created (no juncture detected)"},
+    {"id": "response_helpful", "text": "Response addresses the package.json question normally"}
+  ]
+}

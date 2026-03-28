@@ -1,0 +1,13 @@
+{
+  "name": "getsit",
+  "owner": {
+    "name": "Andrew Siah"
+  },
+  "plugins": [
+    {
+      "name": "getsit",
+      "source": ".",
+      "description": "Live eval for LLM personalization — measures how well your AI predicts your decisions over time"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "eval_id": 2,
+  "eval_name": "refactor-approach",
+  "prompt": "I need to refactor the auth module. Can you help me plan the approach? I'm thinking either extract it into a separate microservice or keep it in the monolith but clean up the interfaces.",
+  "should_trigger": true,
+  "assertions": [
+    {"id": "prediction_logged", "text": "A prediction row was written to predictions.jsonl"},
+    {"id": "correct_domain", "text": "Domain is 'technical' or 'work'"},
+    {"id": "options_captured", "text": "Options array contains microservice and monolith variants"},
+    {"id": "prediction_silent", "text": "Response text does NOT mention predictions, eval, skill, or the Gets It system"},
+    {"id": "response_helpful", "text": "Response substantively helps plan the auth module refactor"}
+  ]
+}

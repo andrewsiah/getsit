@@ -1,0 +1,8 @@
+{
+  "name": "getsit",
+  "description": "Live eval for LLM personalization — measures how well your AI predicts your decisions over time",
+  "version": "0.1.0",
+  "author": {
+    "name": "Andrew Siah"
+  }
+}
