@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""PostToolUse hook for AskUserQuestion.
+"""PostToolUse hook for AskUserQuestion / request_user_input.
 
 Fires AFTER the user answers a question. Reads the pending juncture file
 written by pre_ask_hook.py and auto-resolves the most recent unresolved
 prediction using the user's actual answer.
 
-Works with both Claude Code and Codex hook systems.
+Supports both agents:
+  - Claude Code: tool_name=AskUserQuestion
+  - Codex CLI:   tool_name=request_user_input
 """
 
 import json
@@ -26,30 +28,57 @@ def get_data_path() -> Path:
     return DEFAULT_DATA_PATH
 
 
-def extract_user_answer(hook_input: dict) -> str | None:
+def extract_user_answer(hook_input: dict, pending: dict) -> str | None:
     """Extract the user's chosen answer from the PostToolUse output.
 
-    The tool_output field contains the user's response. Its format varies
-    by agent (Claude Code renders radio/checkbox UI, Codex may return
-    plain text). We try several strategies to extract the answer.
+    Claude Code AskUserQuestion output:
+        tool_output may be plain text, or JSON like {"answer": "..."}.
+
+    Codex request_user_input output:
+        tool_output is JSON with answers per question, e.g.:
+        [{"question": "...", "answer": "PostgreSQL"}]
+        or {"answers": ["PostgreSQL"]}
+
+    We try multiple strategies and fall back to plain text.
     """
     tool_output = hook_input.get("tool_output", "")
     if not tool_output:
         return None
 
-    # If output is JSON, try to parse it
+    # Try to parse as JSON
     try:
         parsed = json.loads(tool_output)
-        # Claude Code may return {"answer": "..."} or {"selected": "..."}
-        for key in ("answer", "selected", "choice", "value", "response"):
-            if key in parsed:
-                val = parsed[key]
-                if isinstance(val, list):
-                    return val[0] if val else None
-                return str(val)
-        # Codex may return the raw selection
+
+        # Codex: array of {question, answer} objects
+        if isinstance(parsed, list) and parsed:
+            first = parsed[0]
+            if isinstance(first, dict):
+                for key in ("answer", "selected", "choice", "value"):
+                    if key in first:
+                        val = first[key]
+                        return val[0] if isinstance(val, list) else str(val)
+            # Array of strings
+            if isinstance(first, str):
+                return first
+
+        # Codex: {"answers": [...]}
+        if isinstance(parsed, dict):
+            if "answers" in parsed:
+                answers = parsed["answers"]
+                if isinstance(answers, list) and answers:
+                    return str(answers[0])
+            # Claude Code: {"answer": "..."} or similar
+            for key in ("answer", "selected", "choice", "value", "response"):
+                if key in parsed:
+                    val = parsed[key]
+                    if isinstance(val, list):
+                        return val[0] if val else None
+                    return str(val)
+
+        # Raw string inside JSON
         if isinstance(parsed, str):
             return parsed
+
     except (json.JSONDecodeError, TypeError):
         pass
 
@@ -120,7 +149,7 @@ def main() -> None:
         sys.exit(0)
 
     pending = json.loads(PENDING_PATH.read_text())
-    answer = extract_user_answer(hook_input)
+    answer = extract_user_answer(hook_input, pending)
 
     if not answer:
         sys.exit(0)

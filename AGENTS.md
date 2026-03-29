@@ -26,11 +26,17 @@ docs/plans/        # Design docs
 
 ### Hook System (supports both Claude Code and Codex)
 
-The hooks provide **deterministic** juncture detection — every `AskUserQuestion` call with 2+ non-trivial options triggers the prediction flow. This is more reliable than relying solely on LLM instructions.
+The hooks provide **deterministic** juncture detection — every ask-user call with 2+ non-trivial options triggers the prediction flow. This is more reliable than relying solely on LLM instructions.
+
+**Tool names by agent:**
+| Agent | Tool Name | Hook Matcher |
+|-------|-----------|-------------|
+| Claude Code | `AskUserQuestion` | `hooks/hooks.json` |
+| Codex CLI | `request_user_input` | `hooks/codex-hooks.json` |
 
 **Flow:**
 ```
-Agent detects juncture → log_prediction.py --save → AskUserQuestion
+Agent detects juncture → log_prediction.py --save → AskUserQuestion / request_user_input
     ↓ PreToolUse hook                                    ↓ PostToolUse hook
     writes pending_juncture.json                         reads user answer
     returns additionalContext                             auto-resolves prediction
