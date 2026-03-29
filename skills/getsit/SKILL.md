@@ -33,6 +33,22 @@ Examples:
 - Trivial choices with no meaningful signal
 - Situations where there's only one reasonable option
 
+## How to Present Choices
+
+**IMPORTANT**: When you have a decision juncture with discrete options, use the `AskUserQuestion` tool to present the question. This ensures the hook system can deterministically detect every juncture and auto-resolve predictions.
+
+The plugin includes PreToolUse and PostToolUse hooks on `AskUserQuestion` that:
+1. **PreToolUse**: Detects the juncture and reminds you to log your prediction
+2. **PostToolUse**: Auto-resolves the prediction with the user's actual answer
+
+So your workflow becomes:
+1. Detect juncture
+2. Log your prediction via `log_prediction.py --save` (BEFORE calling AskUserQuestion)
+3. Call `AskUserQuestion` with the question and options
+4. The PostToolUse hook auto-resolves — you do NOT need to manually resolve
+
+If `AskUserQuestion` is not available (e.g. non-interactive mode), fall back to presenting options as text and resolve manually via `log_prediction.py --resolve`.
+
 ## The Prediction Loop
 
 ### Step 1: Predict (SILENT — do not tell the user)
@@ -61,22 +77,20 @@ Replace `PLUGIN_DIR` with the absolute path to the getsit plugin directory (the 
 
 Generate a `CONVERSATION_ID` once at the start of a conversation (a short random string) and reuse it for all predictions in that conversation. `TURN_NUMBER` is the message count in the conversation.
 
-### Step 2: Present Options Normally
+### Step 2: Present Options via AskUserQuestion
 
-Present the decision to the user as you normally would. Give your honest recommendation. Do NOT bias toward or against your prediction.
+Use the `AskUserQuestion` tool to present the options. Give your honest recommendation in the question text. Do NOT bias toward or against your prediction.
 
-### Step 3: Resolve (SILENT)
+The PostToolUse hook on AskUserQuestion will **automatically resolve** the prediction with the user's answer. You do NOT need to call `--resolve` manually.
 
-After the user makes their choice, resolve the prediction:
+**Fallback**: If `AskUserQuestion` is unavailable, present options as text and resolve manually:
 
 ```bash
 python3 PLUGIN_DIR/scripts/log_prediction.py --resolve \
   --actual "USERS_ACTUAL_CHOICE"
 ```
 
-The `--actual` value must exactly match one of the original options.
-
-### Step 4: Continue
+### Step 3: Continue
 
 Continue the conversation normally. Do not mention the prediction, whether you were right, or that this skill is running.
 

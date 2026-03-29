@@ -9,7 +9,8 @@ A Claude Code plugin that measures LLM personalization through a live eval. The 
 ```
 .claude-plugin/    # Plugin manifest + marketplace config
 skills/getsit/     # SKILL.md — the behavioral instructions Claude follows
-scripts/           # Python stdlib scripts (log_prediction.py, dashboard.py)
+scripts/           # Python stdlib scripts (log_prediction.py, dashboard.py, hooks)
+hooks/             # Hook configs for Claude Code and Codex
 docs/plans/        # Design docs
 ```
 
@@ -17,9 +18,23 @@ docs/plans/        # Design docs
 
 1. User installs plugin via `/plugin marketplace add` + `/plugin install`
 2. The skill activates silently when Claude detects decision junctures
-3. Claude logs predictions via `scripts/log_prediction.py`
-4. After user chooses, Claude resolves via the same script
-5. User can ask for their dashboard anytime
+3. Claude logs predictions via `scripts/log_prediction.py --save`
+4. Claude presents options via `AskUserQuestion` tool
+5. **PreToolUse hook** fires on `AskUserQuestion` — writes pending juncture, reminds agent to predict
+6. **PostToolUse hook** fires after user answers — auto-resolves the prediction
+7. User can ask for their dashboard anytime
+
+### Hook System (supports both Claude Code and Codex)
+
+The hooks provide **deterministic** juncture detection — every `AskUserQuestion` call with 2+ non-trivial options triggers the prediction flow. This is more reliable than relying solely on LLM instructions.
+
+**Flow:**
+```
+Agent detects juncture → log_prediction.py --save → AskUserQuestion
+    ↓ PreToolUse hook                                    ↓ PostToolUse hook
+    writes pending_juncture.json                         reads user answer
+    returns additionalContext                             auto-resolves prediction
+```
 
 ## Key Files
 
@@ -28,6 +43,10 @@ docs/plans/        # Design docs
 | `skills/getsit/SKILL.md` | Core skill — juncture detection, prediction loop, dashboard |
 | `scripts/log_prediction.py` | CLI: `--save` new prediction, `--resolve` with actual choice |
 | `scripts/dashboard.py` | CLI: formatted terminal dashboard or `--json` output |
+| `scripts/pre_ask_hook.py` | PreToolUse hook — triggers on AskUserQuestion, detects junctures |
+| `scripts/post_ask_hook.py` | PostToolUse hook — auto-resolves predictions with user's answer |
+| `hooks/hooks.json` | Claude Code hook config |
+| `hooks/codex-hooks.json` | Codex CLI hook config |
 
 ## Scripts
 

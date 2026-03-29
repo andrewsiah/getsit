@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CODEX_PLUGIN_DIR/scripts/pre_ask_hook.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CODEX_PLUGIN_DIR/scripts/post_ask_hook.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
